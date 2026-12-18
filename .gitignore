@@ -1,0 +1,25 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+
+# secrets and local settings
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+.vercel/
+.netlify/
+.claude/settings.local.json
+
+# editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #050814;
+  --color-panel: #0b1226;
+  --color-line: #1d2947;
+  --color-text: #eaf0fc;
+  --color-mute: #9aa8c7;
+  --color-electric: #2b66f6;
+  --color-sky: #74c7ff;
+  --color-live: #4ade9b;
+  --font-sans: var(--font-alexandria), system-ui, sans-serif;
+  --ease-out-long: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth; background: var(--color-ink);
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  }
+  /* Everything is sized in rem, so this scales the whole page on big monitors. */
+  @media (min-width: 1800px) { html { font-size: 112.5%; } }
+  @media (min-width: 2400px) { html { font-size: 137.5%; } }
+  a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body {
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-weight: 350;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  ::selection { background: var(--color-electric); color: white; }
+  :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 3px; }
+  #links:focus { outline: none; }
+  button { cursor: pointer; }
+}
+
+@layer components {
+  .shell { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+  .skip {
+    position: fixed; inset-block-start: 0.75rem; inset-inline-start: 0.75rem; z-index: 10;
+    padding: 0.75rem 1rem; border-radius: 0.5rem; background: white; color: var(--color-ink);
+  }
+  .skip:not(:focus) { clip-path: inset(50%); }
+
+  /* ---- Hero: the name runs behind the portrait ---- */
+  .hero-art { position: relative; container-type: inline-size; direction: ltr; }
+  .wordmark {
+    --bar: calc(100cqw - var(--ends));
+    position: relative; display: flex; justify-content: space-between;
+    margin-top: 5cqw; height: 1.14em; font-size: 23cqw; color: var(--color-electric);
+  }
+  .wordmark svg { flex: none; height: 1.14em; fill: currentColor; overflow: visible; }
+  .wm-bar {
+    position: absolute; left: calc(var(--rest) - 1px); width: calc(var(--bar) + 2px); transform-origin: left;
+    animation: stretch 1.3s var(--ease-out-long) both;
+  }
+  .wm-noon { animation: pull 1.3s var(--ease-out-long) both; }
+  /* Same duration and easing on both, so the letter stays attached to the stroke. */
+  @keyframes stretch { from { transform: scaleX(0); } }
+  @keyframes pull { from { transform: translateX(calc(-1 * var(--bar))); } }
+
+  .portrait {
+    position: absolute; left: 49cqw; top: 0; width: 36cqw; aspect-ratio: 4 / 5;
+    overflow: hidden; border-radius: 1rem; background: #dfeaf3;
+  }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-text { padding-top: 18vw; }
+  .hero-text h1 {
+    font-size: min(8.6vw, clamp(1.875rem, 0.9rem + 2.9vw, 3.25rem));
+    font-weight: 600; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance;
+  }
+  [dir="rtl"] :is(.hero-text h1, .contact h2) { letter-spacing: 0; line-height: 1.4; }
+
+  /* Tablets and landscape phones: the portrait ends level with the name, text starts below. */
+  @media (min-width: 700px) {
+    .wordmark { margin-top: 2.5rem; font-size: 20cqw; }
+    .portrait { left: auto; right: 12cqw; top: -1rem; width: 26cqw; }
+    .hero-text { padding-top: 1.5rem; }
+    /* Arabic text sits on the right, so the portrait moves clear of it. */
+    [dir="rtl"] .portrait { left: 36cqw; right: auto; }
+  }
+  @media (min-width: 900px) {
+    .hero-text { max-width: 60%; }
+    [dir="rtl"] .hero-text { max-width: 36%; }
+    [dir="rtl"] .hero-text h1 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); }
+  }
+
+  /* ---- Sections ---- */
+  .sections { display: grid; gap: 3rem; padding-top: 3rem; }
+  .section {
+    display: grid; gap: 1rem; scroll-margin-top: 1.5rem;
+    animation: rise 0.8s 0.15s var(--ease-out-long) both;
+  }
+  .section:nth-child(2) { animation-delay: 0.25s; }
+  .section:nth-child(n + 3) { animation-delay: 0.35s; }
+  .section-title { font-size: 1.125rem; font-weight: 500; }
+  @media (min-width: 900px) {
+    .sections { gap: 4rem; padding-top: 3.5rem; }
+    .section { grid-template-columns: 11rem 1fr; gap: 2rem; }
+    .section-title { padding-top: 1.25rem; }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
+  /* ---- Cards ---- */
+  .card {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: center; gap: 1rem; padding: 1.125rem;
+    border: 1px solid var(--color-line); border-radius: 0.875rem;
+    background: var(--color-panel);
+    transition: border-color 0.25s;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.3s;
+    background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgb(47 107 255 / 0.32), transparent 70%);
+  }
+  .card-icon { flex: none; color: var(--color-sky); }
+  .card-label { display: block; font-weight: 500; line-height: 1.4; }
+  .card-detail { display: block; font-size: 0.875rem; color: var(--color-mute); overflow-wrap: anywhere; }
+  .card-arrow { flex: none; color: var(--color-mute); transition: translate 0.25s var(--ease-out-long), color 0.25s; }
+  [dir="rtl"] .card-arrow { scale: -1 1; }
+
+  .card-social { padding: 1.5rem 1.25rem; }
+  .card-social .card-icon {
+    display: grid; place-items: center; width: 3rem; height: 3rem;
+    border-radius: 0.625rem; background: var(--color-text); color: var(--color-ink);
+  }
+  .card-social .card-label { font-size: 1.125rem; }
+  .card-feature { padding: 1.75rem 1.25rem; background: var(--color-electric); border-color: transparent; }
+  .card-feature .card-label { font-size: 1.375rem; color: white; }
+  .card-feature :is(.card-icon, .card-detail, .card-arrow) { color: white; }
+  .card-feature::before {
+    background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgb(5 8 20 / 0.28), transparent 70%);
+  }
+  /* Flex, so an odd last tile fills its row instead of leaving a gap. */
+  .tiles { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+  .tiles > * { flex: 1 1 8rem; }
+  @media (max-width: 639.98px) { .tiles:not(:has(> :not(.max-sm\:hidden))) { display: none; } }
+  .card-small { flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 1rem 0.8125rem; }
+  .card-small .card-arrow { display: none; }
+  /* Phones: icon beside the text, so three projects stay compact. */
+  .card-project { display: grid; grid-template-columns: auto 1fr; align-items: start; row-gap: 0.875rem; }
+  .project-links { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  @media (min-width: 768px) {
+    .card-project { display: flex; flex-direction: column; gap: 1rem; }
+    .project-text { flex: 1; }
+    .project-links { min-height: 2.75rem; }
+  }
+
+  /* ---- Buttons ---- */
+  .btn, .chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 2.75rem; border: 1px solid var(--color-line); border-radius: 0.625rem;
+    background: var(--color-panel); white-space: nowrap;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  /* Phones: buttons share the row equally and are easy to reach with a thumb. */
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .actions > * { flex: 1 1 8.5rem; }
+  @media (min-width: 640px) { .actions > * { flex: none; } }
+  .btn { min-height: 3rem; padding-inline: 1rem; font-weight: 500; }
+  .chip { padding-inline: 0.875rem; font-size: 0.875rem; }
+  @media (min-width: 640px) { .btn { padding-inline: 1.25rem; } }
+  .btn-primary { background: var(--color-electric); border-color: transparent; color: white; }
+
+  a.card:active, .btn:active, .chip:active { border-color: var(--color-sky); }
+
+  @media (hover: hover) {
+    .card:hover { border-color: rgb(116 199 255 / 0.5); }
+    .card:hover::before { opacity: 1; }
+    a.card:hover .card-arrow { translate: 3px -3px; color: white; }
+    [dir="rtl"] a.card:hover .card-arrow { translate: -3px -3px; }
+    .btn:hover, .chip:hover { border-color: var(--color-sky); }
+    .btn-primary:hover { background: #1f5af0; }
+  }
+
+  /* ---- Contact ---- */
+  .contact { padding-block: 3rem; border-top: 0.375rem solid var(--color-electric); scroll-margin-top: 1rem; }
+  .contact h2 {
+    max-width: 18ch; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem);
+    font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance;
+  }
+
+  /* ---- Share dialog ---- */
+  .share {
+    margin: auto; width: min(100% - 2.5rem, 21rem); padding: 0;
+    border: 1px solid var(--color-line); border-radius: 1.25rem;
+    background: var(--color-panel); color: var(--color-text);
+  }
+  .share[open] { animation: rise 0.35s var(--ease-out-long); }
+  .share::backdrop { background: rgb(5 8 20 / 0.8); }
+  .share-body { display: grid; gap: 1.25rem; padding: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
