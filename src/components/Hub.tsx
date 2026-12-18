@@ -72,7 +72,6 @@ export function Hub() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    document.title = `${site.name[lang]} | ${lang === "ar" ? "مهندس ذكاء اصطناعي" : "AI Engineer"}`;
   }, [lang]);
 
   // Moves the card glow to the pointer. Written to CSS variables, so no re-render.

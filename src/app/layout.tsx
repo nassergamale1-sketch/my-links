@@ -11,7 +11,8 @@ const image = { url: "/og.png", width: 1200, height: 630, alt: `${site.name.en},
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title,
+  // Browser tab: Arabic name first, next to the round photo icon.
+  title: `${site.name.ar} | ${site.name.en}`,
   description,
   authors: [{ name: site.name.en }],
   keywords: [site.name.en, site.name.ar, "AI Engineer", "AI automation", "Egypt"],
