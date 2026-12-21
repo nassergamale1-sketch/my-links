@@ -1,8 +1,8 @@
 // Requests every visible link from src/config/site.ts and reports broken ones.
-import { learning, platforms, projects, socials, visible } from "../src/config/site.ts";
+import { site, socials, visible } from "../src/config/site.ts";
 
 const urls = new Set(
-  [...visible(socials), ...visible(platforms), ...visible(learning), ...projects.flatMap((p) => visible(p.links))]
+  [...visible(socials), { url: site.portfolio }, { url: `${site.url}/` }]
     .map((l) => l.url)
     .filter((u) => u.startsWith("http")),
 );

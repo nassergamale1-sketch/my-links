@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #050814;
-  --color-panel: #0b1226;
-  --color-line: #1d2947;
-  --color-text: #eaf0fc;
-  --color-mute: #9aa8c7;
-  --color-electric: #2b66f6;
-  --color-sky: #74c7ff;
+  /* Black and white, taken from the portrait: black hair, white shirt, silver-grey backdrop. */
+  --color-ink: #0a0a0a;
+  --color-panel: #131313;
+  --color-line: #2a2a2a;
+  --color-text: #f3f3f1;
+  --color-mute: #a1a1a0;
+  --color-accent: #f3f3f1;
+  --color-soft: #c8ced2;
   --color-live: #4ade9b;
   --font-sans: var(--font-alexandria), system-ui, sans-serif;
   --ease-out-long: cubic-bezier(0.16, 1, 0.3, 1);
@@ -29,8 +30,8 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
-  ::selection { background: var(--color-electric); color: white; }
-  :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 3px; }
+  ::selection { background: var(--color-accent); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
   #links:focus { outline: none; }
   button { cursor: pointer; }
 }
@@ -44,11 +45,14 @@
   .skip:not(:focus) { clip-path: inset(50%); }
 
   /* ---- Hero: the name runs behind the portrait ---- */
-  .hero-art { position: relative; container-type: inline-size; direction: ltr; }
+  /* The hero is the size container, so the photo, the name and the text share one unit (cqw). */
+  .hero { container-type: inline-size; }
+  /* flow-root keeps the name's top margin inside, so the photo and the name share one top edge. */
+  .hero-art { position: relative; display: flow-root; direction: ltr; }
   .wordmark {
     --bar: calc(100cqw - var(--ends));
     position: relative; display: flex; justify-content: space-between;
-    margin-top: 5cqw; height: 1.14em; font-size: 23cqw; color: var(--color-electric);
+    margin-top: 4cqw; height: 1.14em; font-size: 23cqw; color: var(--color-accent);
   }
   .wordmark svg { flex: none; height: 1.14em; fill: currentColor; overflow: visible; }
   .wm-bar {
@@ -61,28 +65,31 @@
   @keyframes pull { from { transform: translateX(calc(-1 * var(--bar))); } }
 
   .portrait {
+    --ring: 10px;
     position: absolute; left: 49cqw; top: 0; width: 36cqw; aspect-ratio: 4 / 5;
-    overflow: hidden; border-radius: 1rem; background: #dfeaf3;
+    overflow: hidden; border-radius: 1rem; background: #e3e9ed;
+    /* A black ring cuts the white stroke cleanly, with the same gap on both sides of the photo. */
+    box-shadow: 0 0 0 var(--ring) var(--color-ink);
   }
   .portrait img { width: 100%; height: 100%; object-fit: cover; }
-  .hero-text { padding-top: 18vw; }
+  /* Phones: the text starts just below the photo (45cqw tall) and its ring. */
+  .hero-text { padding-top: calc(45cqw - 4cqw - 26.2cqw + 1.25rem); }
   .hero-text h1 {
     font-size: min(8.6vw, clamp(1.875rem, 0.9rem + 2.9vw, 3.25rem));
     font-weight: 600; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance;
   }
   [dir="rtl"] :is(.hero-text h1, .contact h2) { letter-spacing: 0; line-height: 1.4; }
 
-  /* Tablets and landscape phones: the portrait ends level with the name, text starts below. */
+  /* Tablets and up: a smaller name, the photo inside it and the text beside the photo. */
   @media (min-width: 700px) {
-    .wordmark { margin-top: 2.5rem; font-size: 20cqw; }
-    .portrait { left: auto; right: 12cqw; top: -1rem; width: 26cqw; }
-    .hero-text { padding-top: 1.5rem; }
-    /* Arabic text sits on the right, so the portrait moves clear of it. */
-    [dir="rtl"] .portrait { left: 36cqw; right: auto; }
-  }
-  @media (min-width: 900px) {
-    .hero-text { max-width: 60%; }
-    [dir="rtl"] .hero-text { max-width: 36%; }
+    /* Room between the header buttons and the photo ring. */
+    .hero { padding-top: 1rem; }
+    .wordmark { margin-top: 1rem; font-size: 18cqw; }
+    .portrait { left: auto; right: 12cqw; width: 26cqw; }
+    .hero-text { padding-top: 1.25rem; max-width: calc(100cqw - 38cqw - 2rem); }
+    /* Arabic text sits on the right, so the photo moves to the left part of the stroke. */
+    [dir="rtl"] .portrait { left: 34cqw; right: auto; }
+    [dir="rtl"] .hero-text { max-width: calc(40cqw - 2rem); }
     [dir="rtl"] .hero-text h1 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); }
   }
 
@@ -99,6 +106,8 @@
     .sections { gap: 4rem; padding-top: 3.5rem; }
     .section { grid-template-columns: 11rem 1fr; gap: 2rem; }
     .section-title { padding-top: 1.25rem; }
+    /* Centred on the first row of account cards, which are exactly this tall. */
+    #social .section-title { display: flex; align-items: center; height: var(--social-row); padding-top: 0; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 
@@ -110,42 +119,29 @@
     background: var(--color-panel);
     transition: border-color 0.25s;
   }
-  .card::before {
+  a.card::before {
     content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.3s;
-    background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgb(47 107 255 / 0.32), transparent 70%);
+    background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / 0.09), transparent 70%);
   }
-  .card-icon { flex: none; color: var(--color-sky); }
+  .card-icon { flex: none; color: var(--color-soft); }
   .card-label { display: block; font-weight: 500; line-height: 1.4; }
   .card-detail { display: block; font-size: 0.875rem; color: var(--color-mute); overflow-wrap: anywhere; }
   .card-arrow { flex: none; color: var(--color-mute); transition: translate 0.25s var(--ease-out-long), color 0.25s; }
   [dir="rtl"] .card-arrow { scale: -1 1; }
 
-  .card-social { padding: 1.5rem 1.25rem; }
+  /* ---- Find me on ---- */
+  :root { --social-icon: 2.75rem; --social-pad: 0.875rem; }
+  @media (min-width: 640px) { :root { --social-icon: 3rem; --social-pad: 1.25rem; } }
+  :root { --social-row: calc(var(--social-icon) + 2 * var(--social-pad) + 2px); }
+  .social-grid { display: grid; gap: 0.75rem; }
+  @media (min-width: 640px) { .social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .card-social { min-height: var(--social-row); padding: var(--social-pad) 1.125rem; }
   .card-social .card-icon {
-    display: grid; place-items: center; width: 3rem; height: 3rem;
+    display: grid; place-items: center; width: var(--social-icon); height: var(--social-icon);
     border-radius: 0.625rem; background: var(--color-text); color: var(--color-ink);
   }
-  .card-social .card-label { font-size: 1.125rem; }
-  .card-feature { padding: 1.75rem 1.25rem; background: var(--color-electric); border-color: transparent; }
-  .card-feature .card-label { font-size: 1.375rem; color: white; }
-  .card-feature :is(.card-icon, .card-detail, .card-arrow) { color: white; }
-  .card-feature::before {
-    background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgb(5 8 20 / 0.28), transparent 70%);
-  }
-  /* Flex, so an odd last tile fills its row instead of leaving a gap. */
-  .tiles { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
-  .tiles > * { flex: 1 1 8rem; }
-  @media (max-width: 639.98px) { .tiles:not(:has(> :not(.max-sm\:hidden))) { display: none; } }
-  .card-small { flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 1rem 0.8125rem; }
-  .card-small .card-arrow { display: none; }
-  /* Phones: icon beside the text, so three projects stay compact. */
-  .card-project { display: grid; grid-template-columns: auto 1fr; align-items: start; row-gap: 0.875rem; }
-  .project-links { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  @media (min-width: 768px) {
-    .card-project { display: flex; flex-direction: column; gap: 1rem; }
-    .project-text { flex: 1; }
-    .project-links { min-height: 2.75rem; }
-  }
+  .card-social .card-label { font-size: 1.0625rem; }
+  [dir="rtl"] .card-detail { text-align: right; }
 
   /* ---- Buttons ---- */
   .btn, .chip {
@@ -158,24 +154,28 @@
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .actions > * { flex: 1 1 8.5rem; }
   @media (min-width: 640px) { .actions > * { flex: none; } }
+  /* WhatsApp and Email in the hero: a smaller second row. */
+  .actions .actions-compact { display: flex; gap: 0.5rem; flex: 1 1 100%; }
+  .btn-compact { min-height: 2.75rem; padding-inline: 0.875rem; font-size: 0.875rem; flex: 1 1 0; }
+  @media (min-width: 640px) { .btn-compact { flex: none; } }
   .btn { min-height: 3rem; padding-inline: 1rem; font-weight: 500; }
   .chip { padding-inline: 0.875rem; font-size: 0.875rem; }
   @media (min-width: 640px) { .btn { padding-inline: 1.25rem; } }
-  .btn-primary { background: var(--color-electric); border-color: transparent; color: white; }
+  .btn-primary { background: var(--color-accent); border-color: transparent; color: var(--color-ink); }
 
-  a.card:active, .btn:active, .chip:active { border-color: var(--color-sky); }
+  a.card:active, .btn:active, .chip:active { border-color: var(--color-soft); }
 
   @media (hover: hover) {
-    .card:hover { border-color: rgb(116 199 255 / 0.5); }
-    .card:hover::before { opacity: 1; }
-    a.card:hover .card-arrow { translate: 3px -3px; color: white; }
+    a.card:hover { border-color: rgb(255 255 255 / 0.32); }
+    a.card:hover::before { opacity: 1; }
+    a.card:hover .card-arrow { translate: 3px -3px; color: var(--color-text); }
     [dir="rtl"] a.card:hover .card-arrow { translate: -3px -3px; }
-    .btn:hover, .chip:hover { border-color: var(--color-sky); }
-    .btn-primary:hover { background: #1f5af0; }
+    .btn:hover, .chip:hover { border-color: var(--color-soft); }
+    .btn-primary:hover { background: #ffffff; }
   }
 
   /* ---- Contact ---- */
-  .contact { padding-block: 3rem; border-top: 0.375rem solid var(--color-electric); scroll-margin-top: 1rem; }
+  .contact { margin-top: 4rem; padding-block: 3rem 2rem; border-top: 0.375rem solid var(--color-accent); scroll-margin-top: 1rem; }
   .contact h2 {
     max-width: 18ch; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem);
     font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance;
@@ -188,7 +188,7 @@
     background: var(--color-panel); color: var(--color-text);
   }
   .share[open] { animation: rise 0.35s var(--ease-out-long); }
-  .share::backdrop { background: rgb(5 8 20 / 0.8); }
+  .share::backdrop { background: rgb(10 10 10 / 0.85); }
   .share-body { display: grid; gap: 1.25rem; padding: 1.25rem; }
 }
 

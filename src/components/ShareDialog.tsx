@@ -1,21 +1,28 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { QrCode, X } from "lucide-react";
-import { ui, type Lang } from "@/config/site";
+import { QrCode, Share2, X } from "lucide-react";
+import { site, ui, type Lang } from "@/config/site";
 import { CopyButton } from "./CopyButton";
+
+// Always the published address, so a QR code scanned from localhost still works.
+const shareUrl = `${site.url}/`;
+
+const noop = () => () => {};
+const canShare = () => typeof navigator.share === "function";
 
 export function ShareDialog({ lang }: { lang: Lang }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  // Read at open time so the code is right on whichever domain the site runs.
-  const [url, setUrl] = useState("");
+  const [opened, setOpened] = useState(false);
+  const nativeShare = useSyncExternalStore(noop, canShare, () => false);
 
   const open = () => {
-    setUrl(window.location.origin + window.location.pathname);
+    setOpened(true);
     dialog.current?.showModal();
   };
   const close = () => dialog.current?.close();
+  const share = () => navigator.share({ title: site.name[lang], url: shareUrl }).catch(() => {}); // cancelled
 
   return (
     <>
@@ -36,12 +43,18 @@ export function ShareDialog({ lang }: { lang: Lang }) {
               <X size={18} aria-hidden />
             </button>
           </div>
-          {url && (
+          {opened && (
             <div className="rounded-xl bg-white p-5">
-              <QRCodeSVG value={url} title={url} size={240} level="M" fgColor="#050814" className="h-auto w-full" />
+              <QRCodeSVG value={shareUrl} title={shareUrl} size={240} level="M" fgColor="#0a0a0a" className="h-auto w-full" />
             </div>
           )}
-          <CopyButton getText={() => url} label={ui.copyLink[lang]} lang={lang} className="btn btn-primary w-full" />
+          <p className="break-all text-center text-sm text-mute"><bdi>{shareUrl.replace(/^https:\/\//, "")}</bdi></p>
+          <CopyButton getText={() => shareUrl} label={ui.copyLink[lang]} lang={lang} className="btn btn-primary w-full" />
+          {nativeShare && (
+            <button type="button" className="btn w-full" onClick={share}>
+              <Share2 size={18} aria-hidden />{ui.shareVia[lang]}
+            </button>
+          )}
         </div>
       </dialog>
     </>

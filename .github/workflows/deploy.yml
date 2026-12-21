@@ -29,6 +29,9 @@ jobs:
         env:
           # Override with a repository variable when the site moves to another address.
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://nassergamale1-sketch.github.io/my-links' }}
+          # Optional public contact details (repository variables). Empty hides the buttons.
+          NEXT_PUBLIC_WHATSAPP: ${{ vars.WHATSAPP }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: out

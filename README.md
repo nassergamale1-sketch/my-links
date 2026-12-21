@@ -1,6 +1,6 @@
 # Nasser Gamal Edris: personal link hub
 
-One static page with my accounts, platforms, projects and contact details, in English and Arabic (right to left).
+One static page with my accounts and contact details, in English and Arabic (right to left).
 
 Built with Next.js (static export), TypeScript, Tailwind CSS and Framer Motion.
 
@@ -22,7 +22,7 @@ npm run build        # writes the finished site to ./out
 All links and text are in [src/config/site.ts](src/config/site.ts). Set `hidden: true` to take a link off the page.
 The contact card (`/nasser-gamal.vcf`) is generated from the same file.
 
-Do not add phone numbers, including `wa.me` or `t.me/+...` links. Everything in this file becomes public.
+Do not write phone numbers or email addresses in this file. WhatsApp and email come from `.env.local` (below).
 
 ## Settings
 
@@ -30,10 +30,14 @@ Copy `.env.example` to `.env.local`. Git ignores `.env.local`.
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Final address. Sets the canonical URL, sitemap, share image and base path. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | Public email. Email buttons appear only when it is set. |
+| `NEXT_PUBLIC_WHATSAPP` | Number in international format. The WhatsApp buttons appear only when it is set. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Public email. The Email buttons appear only when it is set. |
+| `NEXT_PUBLIC_SITE_URL` | Only for a build published at another address. Sets the base path. |
 
-Both are read at build time and both end up in the public page, so never put a secret in them.
+They are read at build time and end up in the public page, so never put a secret in them.
+
+The published address is `PRODUCTION_URL` in [src/config/site.ts](src/config/site.ts). The share QR code and
+"Copy link" always use it, also on localhost.
 
 The base path comes from the address: a plain domain builds for the root, and
 `https://nassergamale1-sketch.github.io/my-links` builds for the `/my-links` folder.
