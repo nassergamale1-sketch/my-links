@@ -30,7 +30,7 @@ const both = (s: string): Text => ({ en: s, ar: s });
  * Where the site is published. The share QR code, "Copy link", canonical URL, sitemap and
  * share image always use this address, also when you run the site on localhost.
  */
-const PRODUCTION_URL = "https://nassergamale1-sketch.github.io/my-links";
+const PRODUCTION_URL = "https://links.nassergamal.com";
 
 const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
 
@@ -103,7 +103,7 @@ export const ui = {
   copyLink: { en: "Copy link", ar: "نسخ الرابط" },
   available: { en: "Available for work", ar: "متاح للعمل" },
   socials: { en: "Find me on", ar: "حساباتي" },
-  contactTitle: { en: "Have something to build? Tell me about it.", ar: "عندك فكرة تريد تنفيذها؟ احكِ لي عنها." },
+  contactTitle: { en: "Have something to build? Tell me about it.", ar: "عندك فكرة عايز تنفذها؟ احكيلي عنها." },
   newTab: { en: "opens in a new tab", ar: "يفتح في تبويب جديد" },
   shareTitle: { en: "Scan to open this page", ar: "امسح الرمز لفتح الصفحة" },
   close: { en: "Close", ar: "إغلاق" },

@@ -36,8 +36,8 @@ Copy `.env.example` to `.env.local`. Git ignores `.env.local`.
 
 They are read at build time and end up in the public page, so never put a secret in them.
 
-The published address is `PRODUCTION_URL` in [src/config/site.ts](src/config/site.ts). The share QR code and
-"Copy link" always use it, also on localhost.
+The published address is `PRODUCTION_URL` in [src/config/site.ts](src/config/site.ts), currently
+https://links.nassergamal.com. The share QR code and "Copy link" always use it, also on localhost.
 
 The base path comes from the address: a plain domain builds for the root, and
 `https://nassergamale1-sketch.github.io/my-links` builds for the `/my-links` folder.
